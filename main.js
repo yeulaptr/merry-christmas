@@ -1095,4 +1095,3 @@ let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(
 
 buildScene(); buildSleighs(); onResize();
 requestAnimationFrame(loop);
-if (/[?&]open=1/.test(location.search)) { setTimeout(() => { code = PASSWORD; renderDots(); unlock(); }, 400); }
