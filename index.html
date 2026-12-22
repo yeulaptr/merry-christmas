@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<title>Merry Christmas 💝</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🎄</text></svg>">
+<link rel="preload" href="fonts/Chewy-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Coiny-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ MÀN HÌNH CHÍNH ============ -->
+<main id="main" aria-hidden="true">
+  <div id="sky"></div>
+  <canvas id="skyCanvas"></canvas>
+  <div id="moon"></div>
+
+  <!-- đồi tuyết phía xa (panorama 1200x260 để không bị cắt ngang trên màn rộng) -->
+  <svg id="hills" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8fa6d6"/><stop offset="1" stop-color="#5d73a8"/>
+      </linearGradient>
+      <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c3d3f0"/><stop offset="1" stop-color="#8ea3cf"/>
+      </linearGradient>
+      <g id="pine">
+        <path d="M0 -34 L9 -16 L5 -16 L12 -4 L7 -4 L14 8 L-14 8 L-7 -4 L-12 -4 L-5 -16 L-9 -16Z" fill="#2c4a6e"/>
+        <path d="M0 -34 L4 -26 L-4 -26Z M-5 -16 L5 -16 L3 -13 L-3 -13Z M-7 -4 L7 -4 L4 -1 L-4 -1Z" fill="#e8f0ff" opacity=".85"/>
+        <rect x="-1.5" y="8" width="3" height="5" fill="#3b2a24"/>
+      </g>
+    </defs>
+    <path d="M0 138 Q120 104 260 128 T520 118 T780 128 T1040 114 T1200 124 V260 H0Z" fill="url(#hillFar)" opacity=".76"/>
+    <g opacity=".85">
+      <use href="#pine" xlink:href="#pine" transform="translate(160 120) scale(.75)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(340 124) scale(.7)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(450 120) scale(.8)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(468 125) scale(.6)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(730 122) scale(.82)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(752 127) scale(.6)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(940 120) scale(.75)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(1080 116) scale(.78)"/>
+    </g>
+    <path d="M0 172 Q150 142 320 164 T640 158 T960 164 T1200 152 V260 H0Z" fill="url(#hillNear)"/>
+    <g>
+      <use href="#pine" xlink:href="#pine" transform="translate(220 158) scale(.92)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(418 164) scale(.98)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(438 168) scale(.7)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(772 158) scale(1.02)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(794 164) scale(.74)"/>
+      <use href="#pine" xlink:href="#pine" transform="translate(1010 162) scale(.9)"/>
+    </g>
+  </svg>
+
+  <!-- nền tuyết -->
+  <div id="ground">
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6eefb"/><stop offset="1" stop-color="#c7d6f0"/>
+        </linearGradient>
+        <linearGradient id="snowG2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#d4e0f5"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 40 Q120 10 260 30 T520 22 T780 30 T1000 18 V300 H0Z" fill="url(#snowG2)"/>
+      <path d="M0 90 Q150 55 330 80 T660 72 T1000 80 V300 H0Z" fill="url(#snowG)"/>
+    </svg>
+    <div id="groundDeco"></div>
+  </div>
+
+  <!-- cây thông + quà + trang trí -->
+  <svg id="scene" viewBox="0 0 500 640" aria-label="Cây thông Noel">
+    <defs id="sceneDefs"></defs>
+    <g id="sceneRoot"></g>
+  </svg>
+
+  <canvas id="titleCanvas"></canvas>
+</main>
+
+<!-- ============ MÀN HÌNH KHÓA ============ -->
+<section id="lock">
+  <div class="lock-bg"></div>
+  <div class="lock-card">
+    <div class="lock-head">
+      <div class="lock-holly" aria-hidden="true">
+        <svg viewBox="0 0 120 50">
+          <path d="M60 28 C40 6 18 10 8 22 C20 22 22 30 18 38 C30 34 38 40 40 46 C46 36 54 34 60 28Z" fill="#1f7a3f"/>
+          <path d="M60 28 C80 6 102 10 112 22 C100 22 98 30 102 38 C90 34 82 40 80 46 C74 36 66 34 60 28Z" fill="#26914b"/>
+          <path d="M60 28 C46 20 30 22 16 26 M60 28 C74 20 90 22 104 26" stroke="#145c2e" stroke-width="1.4" fill="none"/>
+          <circle cx="54" cy="30" r="6" fill="#e0263b"/><circle cx="66" cy="30" r="6" fill="#d11f33"/><circle cx="60" cy="22" r="6" fill="#ef3348"/>
+          <circle cx="52" cy="28" r="1.8" fill="#fff" opacity=".7"/><circle cx="64" cy="28" r="1.8" fill="#fff" opacity=".7"/><circle cx="58" cy="20" r="1.8" fill="#fff" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="padlock" id="padlock">
+        <svg viewBox="0 0 120 140" aria-hidden="true">
+          <defs>
+            <linearGradient id="shackleG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#9aa6b8"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#8793a6"/>
+            </linearGradient>
+            <radialGradient id="heartLockG" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#ff8fa8"/><stop offset=".55" stop-color="#e3214b"/><stop offset="1" stop-color="#8e0b2a"/>
+            </radialGradient>
+          </defs>
+          <g class="shackle"><path d="M36 64 V40 A24 24 0 0 1 84 40 V64" fill="none" stroke="url(#shackleG)" stroke-width="11" stroke-linecap="round"/></g>
+          <path class="lock-body" d="M60 134 C30 112 10 96 10 74 C10 58 22 48 36 48 C46 48 54 54 60 62 C66 54 74 48 84 48 C98 48 110 58 110 74 C110 96 90 112 60 134Z" fill="url(#heartLockG)" stroke="#ffd1dc" stroke-width="2"/>
+          <path d="M28 66 C30 58 38 56 44 58" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/>
+          <circle cx="60" cy="84" r="8" fill="#5a0618"/><path d="M56 88 L64 88 L62 104 L58 104Z" fill="#5a0618"/>
+        </svg>
+      </div>
+      <h1 class="lock-title">Món quà Giáng Sinh</h1>
+      <p class="lock-sub" id="lockMsg">Nhập mật mã để mở món quà nhé 💝</p>
+      <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <span class="blank"></span><button type="button" data-k="0">0</button>
+      <button type="button" data-k="del" class="del" aria-label="Xóa">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 5H9l-6 7 6 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/>
+          <path d="m17 9-6 6M11 9l6 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<canvas id="snowCanvas"></canvas>
+<div id="flash"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
