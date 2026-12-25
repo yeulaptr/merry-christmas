@@ -25,6 +25,11 @@
   transition: none;
 }
 
+.tree-gift.is-instant-restore .tree-gift-visual,
+.tree-gift.is-instant-restore .gift-opened-sparkle-wrap {
+  transition: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tree-gift:hover .tree-gift-visual {
     filter: brightness(1.09) drop-shadow(0 0 7px rgba(255, 224, 136, .88));
@@ -141,9 +146,12 @@ body.gift-hint-active .snow-heart {
 }
 
 .gift-overlay.is-closing {
-  opacity: 0;
   pointer-events: none;
-  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+
+.gift-overlay.is-backdrop-fading .gift-backdrop {
+  opacity: 0;
+  transition: opacity .38s ease;
 }
 
 .gift-backdrop {
@@ -195,6 +203,12 @@ body.gift-hint-active .snow-heart {
   opacity: 0;
 }
 
+.gift-mover.is-returning-center {
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), opacity .22s ease;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
 .gift-shaker {
   width: 100%;
   height: 100%;
@@ -205,6 +219,17 @@ body.gift-hint-active .snow-heart {
 
 .gift-shaker.is-shaking {
   animation: giftAnticipationShake .36s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+.gift-shaker.is-snap-shut {
+  animation: giftSnapShut .2s cubic-bezier(.25, .9, .35, 1) both;
+}
+
+@keyframes giftSnapShut {
+  0%   { transform: scale(1, 1); }
+  35%  { transform: scale(1.08, .91); }
+  72%  { transform: scale(.98, 1.03); }
+  100% { transform: scale(1, 1); }
 }
 
 @keyframes giftAnticipationShake {
@@ -262,6 +287,19 @@ body.gift-hint-active .snow-heart {
 .gift-stage.is-unboxed .ug-lid {
   transform: translate(-24px, -68px) rotate(-24deg) scale(.95);
   opacity: .22;
+}
+
+.gift-stage.is-lid-closing .ug-lid {
+  transition: transform .3s cubic-bezier(.34, 1.32, .56, 1), opacity .2s ease;
+  transform: translate(0, 0) rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.gift-stage.is-lid-closing .ug-glow-back,
+.gift-stage.is-lid-closing .ug-inner-light {
+  transition: opacity .24s ease, transform .26s ease;
+  opacity: 0;
+  transform: scale(.45);
 }
 
 /* Hạt sao lấp lánh bung ra quanh miệng hộp quà */
@@ -342,6 +380,13 @@ body.gift-hint-active .snow-heart {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
+}
+
+.gift-card.is-tucking {
+  opacity: 0;
+  transform: translate3d(0, 58px, 0) scale(.22);
+  pointer-events: none;
+  transition: transform .26s cubic-bezier(.55, .06, .85, .3), opacity .2s ease;
 }
 
 .gift-overlay.is-closing .gift-card {
@@ -491,51 +536,30 @@ body.gift-hint-active .snow-heart {
   background: linear-gradient(145deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 36%);
 }
 
-/* Khu vực nhãn + lời chúc + nút hành động */
+/* Khu vực lời thả thính + nút hành động */
 .gift-card-body {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 11px;
+  margin-top: 12px;
   flex: 0 1 auto;
   min-height: 0;
 }
 
-.gift-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 13px 5px;
-  border-radius: 999px;
-  font-family: "Coiny", system-ui, -apple-system, sans-serif;
-  font-size: clamp(11.5px, 3.2vw, 13px);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: .2px;
-  color: #fff9f2;
-  background: linear-gradient(135deg, #d62849 0%, #a91438 100%);
-  border: 1px solid rgba(255, 218, 152, .75);
-  box-shadow: 0 3px 10px rgba(176, 22, 58, .24);
-}
-
-.gift-tag.is-flirt {
-  background: linear-gradient(135deg, #e53872 0%, #b81752 100%);
-}
-
 .gift-quote {
-  margin-top: 8px;
-  padding: 0 4px;
+  margin-top: 2px;
+  padding: 0 6px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: clamp(13.5px, min(3.75vw, 2.05vh), 15.5px);
+  font-size: clamp(13.8px, min(3.85vw, 2.1vh), 15.6px);
   font-weight: 600;
-  line-height: 1.48;
+  line-height: 1.5;
   color: #3d1024;
   text-wrap: pretty;
   overflow-y: auto;
   overscroll-behavior: contain;
-  max-height: 24vh;
-  max-height: 24dvh;
+  max-height: 26vh;
+  max-height: 26dvh;
   -webkit-user-select: text;
   user-select: text;
 }
@@ -596,16 +620,12 @@ body.gift-hint-active .snow-heart {
     border-radius: 13px;
   }
   .gift-card-body {
-    margin-top: 8px;
-  }
-  .gift-tag {
-    padding: 3px 11px 4px;
-    font-size: 11.5px;
+    margin-top: 9px;
   }
   .gift-quote {
-    margin-top: 6px;
-    font-size: 13.2px;
-    line-height: 1.43;
+    margin-top: 2px;
+    font-size: 13.4px;
+    line-height: 1.45;
   }
   .gift-action-btn {
     margin-top: 9px;
@@ -670,12 +690,12 @@ body.gift-hint-active .snow-heart {
   }
 
   .gift-quote {
-    margin-top: 8px;
+    margin-top: 0;
     padding: 0;
-    font-size: clamp(13px, 1.9vw, 14.8px);
-    line-height: 1.46;
-    max-height: 40vh;
-    max-height: 40dvh;
+    font-size: clamp(13.2px, 1.95vw, 15px);
+    line-height: 1.48;
+    max-height: 44vh;
+    max-height: 44dvh;
   }
 
   .gift-action-btn {

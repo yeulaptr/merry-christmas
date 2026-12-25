@@ -21,15 +21,11 @@
   const FALLBACK_QUOTES = [
     {
       id: 1,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Giáng Sinh an lành nhé cô gái nhỏ của anh. Mong mọi điều dịu dàng nhất sẽ luôn ôm lấy em, như cách anh thương em mỗi ngày.'
+      text: 'Người ta đợi ông già Noel tặng quà, còn anh thì chẳng cần nữa. Vì món quà xinh xắn nhất mùa đông của anh đang mỉm cười đọc dòng này rồi.'
     },
     {
       id: 2,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
-      text: 'Người ta đợi ông già Noel tặng quà, còn anh thì chẳng cần nữa. Vì món quà xinh xắn nhất mùa đông của anh đang mỉm cười đọc dòng này rồi.'
+      text: 'Đêm Noel gió lạnh thế này, áo dày mấy chắc cũng chưa đủ đâu. Hay là em cho anh mượn bàn tay, để anh ủ ấm suốt mùa đông nhé?'
     }
   ];
   let fbIdx = 0;
@@ -87,6 +83,7 @@
     canClose: false,
     openTs: 0,
     activeNode: null,
+    stageMetrics: null,
     timers: [],
     anims: [],
     uid: 0
@@ -125,7 +122,7 @@
   /* ---- Khởi tạo DOM: Hint Badge & Gift Modal Overlay ---- */
   let hintEl = null;
   let overlayEl, backdropEl, stageEl, moverEl, shakerEl, sparksEl, svgMountEl;
-  let cardEl, closeXBtn, photoFrameEl, photoImgEl, tagEl, quoteEl, nextBtn;
+  let cardEl, closeXBtn, photoFrameEl, photoImgEl, quoteEl, nextBtn;
 
   function buildUI() {
     // 1. Dòng gợi ý chạm hộp quà dưới chân cây
@@ -181,7 +178,6 @@
             </div>
           </div>
           <div class="gift-card-body">
-            <span class="gift-tag" id="giftTag">🎄 Lời chúc Giáng Sinh</span>
             <p class="gift-quote" id="giftQuote"></p>
             <button type="button" class="gift-action-btn" id="giftNextBtn">Mở hộp quà khác 🎁</button>
           </div>
@@ -201,7 +197,6 @@
     closeXBtn = overlayEl.querySelector('#giftCloseX');
     photoFrameEl = overlayEl.querySelector('#giftPhotoFrame');
     photoImgEl = overlayEl.querySelector('#giftPhoto');
-    tagEl = overlayEl.querySelector('#giftTag');
     quoteEl = overlayEl.querySelector('#giftQuote');
     nextBtn = overlayEl.querySelector('#giftNextBtn');
 
@@ -684,14 +679,12 @@
       photoFrameEl.classList.remove('is-loading');
     }
 
-    const qType = (surprise.quote && surprise.quote.type) || 'wish';
-    tagEl.textContent = (surprise.quote && surprise.quote.tag) || '🎄 Lời chúc Giáng Sinh';
-    tagEl.classList.toggle('is-flirt', qType === 'flirt');
     quoteEl.textContent = (surprise.quote && surprise.quote.text) || FALLBACK_QUOTES[0].text;
     quoteEl.scrollTop = 0;
 
     // 3. Dựng SVG hộp quà độ phân giải cao tách lớp
     const metrics = buildStageGiftSVG(node.spec);
+    state.stageMetrics = metrics;
 
     // 4. Tính toán FLIP Origin-to-Center
     const W = window.innerWidth;
@@ -711,11 +704,11 @@
 
     // Reset trạng thái DOM sạch sẽ trước Phase A
     sparksEl.innerHTML = '';
-    overlayEl.classList.remove('is-closing');
-    stageEl.classList.remove('is-unboxed');
-    moverEl.classList.remove('is-flying', 'is-settled');
-    shakerEl.classList.remove('is-shaking');
-    cardEl.classList.remove('is-open');
+    overlayEl.classList.remove('is-closing', 'is-backdrop-fading');
+    stageEl.classList.remove('is-unboxed', 'is-lid-closing');
+    moverEl.classList.remove('is-flying', 'is-settled', 'is-returning-center');
+    shakerEl.classList.remove('is-shaking', 'is-snap-shut');
+    cardEl.classList.remove('is-open', 'is-tucking');
     moverEl.style.opacity = '1';
 
     overlayEl.setAttribute('aria-hidden', 'false');
@@ -777,38 +770,128 @@
     }, 1680);
   }
 
-  /* ---- Phase D (~320ms): Đóng thiệp mượt mà & trả hộp quà về dưới gốc thông ---- */
+  /* ---- Phase D: Đóng thiệp vào hộp -> Đậy nắp bật nhẹ -> Bay thu nhỏ trả hộp quà về gốc thông ---- */
   function closeGiftModal() {
     if (!state.isOpen || overlayEl.classList.contains('is-closing')) return;
+
+    const wasCardOpen = cardEl.classList.contains('is-open');
+    const wasUnboxed = stageEl.classList.contains('is-unboxed');
 
     clearTimers();
     clearAnims(true);
     state.canClose = false;
 
     const returningNode = state.activeNode;
+    const metrics = state.stageMetrics || { viewSpan: 220, unitBox: 104 };
     state.activeNode = null;
 
     overlayEl.classList.add('is-closing');
-    cardEl.classList.remove('is-open');
+    shakerEl.classList.remove('is-shaking', 'is-snap-shut');
 
-    // Khôi phục hộp quà dưới chân cây thông mượt mà
-    if (returningNode) {
-      if (returningNode.visual) returningNode.visual.style.opacity = '1';
-      if (returningNode.el) returningNode.el.classList.remove('is-lifted');
+    function flyBackAndFinish() {
+      // Đo lại vị trí thực tế hộp quà dưới gốc cây (chính xác kể cả khi vừa xoay màn hình)
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const targetBoxPx = clamp(Math.min(W, H) * 0.36, 130, 185);
+      const stagePx = targetBoxPx * (metrics.viewSpan / metrics.unitBox);
+      moverEl.style.setProperty('--stage-px', `${stagePx.toFixed(1)}px`);
+
+      let dx0 = 0, dy0 = H * 0.3, s0 = 0.25;
+      if (returningNode && returningNode.visual) {
+        const rect = returningNode.visual.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          dx0 = (rect.left + rect.width / 2) - W * 0.5;
+          dy0 = (rect.top + rect.height / 2) - H * 0.52;
+          s0 = clamp(Math.max(rect.width, rect.height) / targetBoxPx, 0.15, 0.95);
+        }
+      }
+
+      overlayEl.classList.add('is-backdrop-fading');
+      moverEl.classList.remove('is-returning-center', 'is-settled', 'is-flying');
+      moverEl.style.opacity = '1';
+
+      const flyDur = 420;
+      if (typeof moverEl.animate === 'function') {
+        const midX = dx0 * 0.45;
+        const midY = dy0 * 0.4 - Math.min(24, Math.abs(dy0) * 0.1 + 10);
+        const midS = 1 - (1 - s0) * 0.45;
+        moverEl.style.transform = `translate3d(${dx0.toFixed(1)}px, ${dy0.toFixed(1)}px, 0) scale(${s0.toFixed(3)})`;
+        const backAnim = moverEl.animate([
+          { transform: 'translate3d(0px, 0px, 0) scale(1)' },
+          { transform: `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midS.toFixed(3)})`, offset: 0.48 },
+          { transform: `translate3d(${dx0.toFixed(1)}px, ${dy0.toFixed(1)}px, 0) scale(${s0.toFixed(3)})` }
+        ], {
+          duration: flyDur,
+          easing: 'cubic-bezier(.42, 0, .24, 1)',
+          fill: 'none'
+        });
+        state.anims.push(backAnim);
+      } else {
+        moverEl.classList.add('is-flying');
+        moverEl.style.transform = `translate3d(${dx0.toFixed(1)}px, ${dy0.toFixed(1)}px, 0) scale(${s0.toFixed(3)})`;
+      }
+
+      later(() => {
+        // Khi hộp quà vừa chạm đúng vị trí cũ dưới gốc cây: hiện lại hộp gốc ngay trên cùng frame (không chớp, không bóng đôi)
+        if (returningNode) {
+          if (returningNode.el) returningNode.el.classList.add('is-instant-restore');
+          if (returningNode.visual) returningNode.visual.style.opacity = '1';
+          if (returningNode.el) {
+            returningNode.el.classList.remove('is-lifted');
+            requestAnimationFrame(() => {
+              if (returningNode.el) returningNode.el.classList.remove('is-instant-restore');
+            });
+          }
+        }
+        clearAnims(false);
+        overlayEl.classList.remove('is-visible', 'is-closing', 'is-backdrop-fading');
+        overlayEl.setAttribute('aria-hidden', 'true');
+        stageEl.classList.remove('is-unboxed', 'is-lid-closing');
+        moverEl.classList.remove('is-flying', 'is-settled', 'is-returning-center');
+        shakerEl.classList.remove('is-shaking', 'is-snap-shut');
+        cardEl.classList.remove('is-open', 'is-tucking');
+        moverEl.style.transform = '';
+        svgMountEl.innerHTML = '';
+        sparksEl.innerHTML = '';
+        state.stageMetrics = null;
+        state.isOpen = false;
+        state.locked = false;
+        if (window.CHRISTMAS_FX) window.CHRISTMAS_FX.modalOpen = false;
+      }, flyDur);
     }
 
-    later(() => {
-      overlayEl.classList.remove('is-visible', 'is-closing');
-      overlayEl.setAttribute('aria-hidden', 'true');
+    if (wasCardOpen) {
+      // D1 (0ms -> 240ms): Thiệp thu gọn chui vào miệng hộp, hộp quà hiện rõ lại ở giữa màn hình
+      cardEl.classList.remove('is-open');
+      cardEl.classList.add('is-tucking');
+      moverEl.classList.remove('is-settled');
+      moverEl.classList.add('is-returning-center');
+      moverEl.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+      moverEl.style.opacity = '1';
+
+      // D2 (220ms -> 580ms): Đậy nắp hộp quà xuống + nảy nhẹ đóng khít
+      later(() => {
+        stageEl.classList.add('is-lid-closing');
+        stageEl.classList.remove('is-unboxed');
+      }, 220);
+
+      later(() => {
+        shakerEl.classList.add('is-snap-shut');
+        safeVibrate(10);
+      }, 480);
+
+      // D3 (620ms -> 1040ms): Bay thu nhỏ trả hộp quà về đúng chỗ cũ dưới gốc thông
+      later(flyBackAndFinish, 620);
+    } else if (wasUnboxed) {
+      stageEl.classList.add('is-lid-closing');
       stageEl.classList.remove('is-unboxed');
-      moverEl.classList.remove('is-flying', 'is-settled');
-      shakerEl.classList.remove('is-shaking');
-      svgMountEl.innerHTML = '';
-      sparksEl.innerHTML = '';
-      state.isOpen = false;
-      state.locked = false;
-      if (window.CHRISTMAS_FX) window.CHRISTMAS_FX.modalOpen = false;
-    }, 320);
+      later(() => {
+        shakerEl.classList.add('is-snap-shut');
+      }, 260);
+      later(flyBackAndFinish, 390);
+    } else {
+      flyBackAndFinish();
+    }
   }
 
   /* ---- Gắn sự kiện chạm / click / bàn phím cho 8 hộp quà (chống double-fire) ---- */

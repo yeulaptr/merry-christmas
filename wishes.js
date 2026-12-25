@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Kho ảnh kỷ niệm & lời chúc / thả thính Giáng Sinh 💝
+   Kho ảnh kỷ niệm & 16 câu thả thính tình yêu ngọt ngào 💝
    Exposes: window.GIFT_WISHES
    ========================================================= */
 (function () {
@@ -18,99 +18,67 @@
   const quotes = [
     {
       id: 1,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Giáng Sinh an lành nhé cô gái nhỏ của anh. Mong mọi điều dịu dàng nhất sẽ luôn ôm lấy em, như cách anh thương em mỗi ngày.'
-    },
-    {
-      id: 2,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
       text: 'Người ta đợi ông già Noel tặng quà, còn anh thì chẳng cần nữa. Vì món quà xinh xắn nhất mùa đông của anh đang mỉm cười đọc dòng này rồi.'
     },
     {
-      id: 3,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Chúc em yêu một mùa Noel thật ấm và ngập tràn niềm vui. Ngoài kia gió lạnh thế nào, chỉ cần thấy em cười là lòng anh bình yên rồi.'
-    },
-    {
-      id: 4,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 2,
       text: 'Đêm Noel gió lạnh thế này, áo dày mấy chắc cũng chưa đủ đâu. Hay là em cho anh mượn bàn tay, để anh ủ ấm suốt mùa đông nhé?'
     },
     {
-      id: 5,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Noel này anh chẳng ước gì xa xôi, chỉ mong em luôn bình yên và rạng rỡ. Mọi mỏi mệt cứ để anh gánh bớt, em chỉ cần hạnh phúc thôi.'
-    },
-    {
-      id: 6,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 3,
       text: 'Cây thông cần đèn mới lung linh, còn mùa đông của anh chỉ cần có em thôi. Nhìn em lúc nào cũng đáng yêu thế này, bảo sao anh cứ thương mãi.'
     },
     {
-      id: 7,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Mùa đông năm nay đặc biệt hơn hẳn vì trong tim anh có em. Chúc công chúa nhỏ của anh một đêm Giáng Sinh thật ngọt ngào và trọn vẹn yêu thương.'
-    },
-    {
-      id: 8,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 4,
       text: 'Phố xá Noel đèn hoa rực rỡ thật đấy, nhưng trong mắt anh lúc này vẫn chẳng có gì lung linh bằng gương mặt đáng yêu của em.'
     },
     {
-      id: 9,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Giáng Sinh về rồi, chúc người anh thương luôn giữ được nét đáng yêu ấy nhé. Cảm ơn em đã đến và làm những ngày đông của anh trở nên thật ấm.'
-    },
-    {
-      id: 10,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 5,
       text: 'Gió mùa đông có lạnh đến mấy anh cũng chẳng ngại chút nào. Anh chỉ sợ thiếu giọng nói của em với thiếu ánh mắt dịu dàng này mỗi ngày thôi.'
     },
     {
-      id: 11,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Chúc em đêm Giáng Sinh thật dịu êm và ngập tràn hạnh phúc. Mong không chỉ mùa lễ này mà nhiều mùa đông sau nữa, mình vẫn luôn bên nhau.'
-    },
-    {
-      id: 12,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 6,
       text: 'Nếu mỗi lần nhớ em là một bông tuyết rơi, chắc đêm nay cả bầu trời đã trắng xóa rồi. Noel này cho anh thương em nhiều hơn nữa nhé.'
     },
     {
-      id: 13,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Gửi một cái ôm thật chặt đến em trong đêm Noel se lạnh. Chúc cô gái của anh luôn được yêu chiều, an nhiên và rạng rỡ mỗi ngày.'
-    },
-    {
-      id: 14,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
+      id: 7,
       text: 'Anh chẳng viết điều ước gửi ông già Noel đâu, anh gửi thẳng cho em thôi. Vì điều ước duy nhất của anh là được ở bên em thật lâu.'
     },
     {
+      id: 8,
+      text: 'Người ta mê Giáng Sinh vì kẹo ngọt và đèn hoa, còn anh thích mùa này vì có thêm cớ để nói rằng anh thương em nhiều biết bao.'
+    },
+    {
+      id: 9,
+      text: 'Em có biết vì sao đêm nay tuyết rơi chậm thế không? Vì tuyết cũng muốn nán lại ngắm thêm một chút nét dễ thương này của em đấy.'
+    },
+    {
+      id: 10,
+      text: 'Ngoài trời có thể xuống mười độ, nhưng tim anh cứ thấy em là ấm bừng lên ngay. Em có siêu năng lực sưởi ấm mùa đông hay sao thế?'
+    },
+    {
+      id: 11,
+      text: 'Người ta bảo sao băng chỉ lướt qua trong chớp mắt, còn em thì rơi thẳng vào tim anh rồi ở lì trong đấy chẳng chịu ra nữa.'
+    },
+    {
+      id: 12,
+      text: 'Anh vốn không tin vào phép màu đâu, cho đến khi gặp em. Từ hôm đó trở đi, chỉ cần em cười một cái là cả ngày của anh sáng bừng.'
+    },
+    {
+      id: 13,
+      text: 'Em đứng gần cây thông quá là cây thông mất hết hào quang đấy nhé. Đèn LED có đổi bao nhiêu màu cũng chẳng rực rỡ bằng nụ cười của em.'
+    },
+    {
+      id: 14,
+      text: 'Hộp quà nào dưới gốc cây cũng có giới hạn, chỉ có nỗi nhớ anh dành cho em là mở mãi chẳng thấy đáy thôi cô gái nhỏ ạ.'
+    },
+    {
       id: 15,
-      type: 'wish',
-      tag: '🎄 Lời chúc Giáng Sinh',
-      text: 'Merry Christmas nhé người yêu dấu của anh. Mong mỗi sớm mai thức dậy em đều thấy yêu đời, và luôn nhớ rằng có một người thương em nhiều hơn hôm qua.'
+      text: 'Nếu được chọn làm ông già Noel một đêm, anh chẳng đi phát quà đâu. Anh chỉ lái xe tuần lộc qua đón em đi ăn món em thích nhất thôi.'
     },
     {
       id: 16,
-      type: 'flirt',
-      tag: '💝 Thả thính mùa đông',
-      text: 'Người ta mê Giáng Sinh vì kẹo ngọt và đèn hoa, còn anh thích mùa này vì có thêm cớ để nói rằng anh thương em nhiều biết bao.'
+      text: 'Anh không giỏi làm thơ cũng chẳng khéo nói lời hoa mỹ, nhưng riêng chuyện thương em thì anh tự tin là mình làm giỏi nhất trên đời.'
     }
   ];
 
