@@ -304,8 +304,8 @@ function buildScene() {
   el('polygon', { points: pts(14, 6), fill: '#fffbe6', opacity: .55 }, sg);
 
   /* ---- hộp quà ---- */
-  const gifts = el('g', {}, root);
-  [
+  const gifts = el('g', { id: 'giftsLayer' }, root);
+  const GIFT_DEFS = [
     { t: 'box', x: 212, base: 572, w: 34, h: 32, body: '#f7f7f7', dark: '#c9d1de', top: '#ffffff', rib: '#d62839', pat: 'stripes' },
     { t: 'cyl', cx: 302, base: 580, w: 60, h: 46, body: '#8e44ad', dark: '#5e2378', top: '#b276d1', rib: '#ffd34d' },
     { t: 'box', x: 112, base: 582, w: 72, h: 58, body: '#d62839', dark: '#9b1427', top: '#ef5466', rib: '#ffd34d', pat: 'dots' },
@@ -314,7 +314,10 @@ function buildScene() {
     { t: 'box', x: 152, base: 606, w: 72, h: 26, body: '#1f8a4c', dark: '#13603a', top: '#3cb56c', rib: '#ff6f9b' },
     { t: 'heart', cx: 270, base: 608, s: 48, body: '#ff5d9e', dark: '#c2276b', rib: '#ffffff' },
     { t: 'box', x: 300, base: 612, w: 30, h: 24, body: '#2ec4b6', dark: '#1a8c82', top: '#66e3d8', rib: '#ffffff' }
-  ].forEach((g, i) => gift(gifts, g, i));
+  ];
+  window.GIFT_DEFS = GIFT_DEFS;
+  window.GIFT_NODES = [];
+  GIFT_DEFS.forEach((g, i) => gift(gifts, g, i));
   updateLights(0);
 }
 
@@ -361,51 +364,68 @@ function bigBow(p, x, y, s, col) {
   el('ellipse', { rx: 3.6, ry: 3, fill: col, stroke: 'rgba(0,0,0,.3)', 'stroke-width': .7 }, w);
 }
 let clipId = 0;
-function gift(p, o) {
-  const g = el('g', {}, p);
+function gift(p, o, idx) {
+  const g = el('g', {
+    class: 'tree-gift',
+    'data-gift': idx,
+    role: 'button',
+    tabindex: '0',
+    'aria-label': `Mở hộp quà số ${idx + 1}`
+  }, p);
   smil(g, 'translate', '0 0;0 -1.6;0 0', rand(2.8, 4.2));
+  const visual = el('g', { class: 'tree-gift-visual' }, g);
+  let hx = 0, hy = 0, hw = 44, hh = 44;
   if (o.t === 'box') {
     const { x, base, w, h } = o, d = Math.max(8, w * .2), dy = d * .55, y = base - h;
-    el('ellipse', { cx: x + w / 2 + d / 2, cy: base + 1, rx: w * .7, ry: 5, fill: 'url(#gShadow)' }, g);
-    el('polygon', { points: `${x + w},${y} ${x + w + d},${y - dy} ${x + w + d},${base - dy} ${x + w},${base}`, fill: o.dark }, g);
-    el('polygon', { points: `${x},${y} ${x + d},${y - dy} ${x + w + d},${y - dy} ${x + w},${y}`, fill: o.top }, g);
-    el('rect', { x, y, width: w, height: h, fill: o.body }, g);
+    el('ellipse', { cx: x + w / 2 + d / 2, cy: base + 1, rx: w * .7, ry: 5, fill: 'url(#gShadow)' }, visual);
+    el('polygon', { points: `${x + w},${y} ${x + w + d},${y - dy} ${x + w + d},${base - dy} ${x + w},${base}`, fill: o.dark }, visual);
+    el('polygon', { points: `${x},${y} ${x + d},${y - dy} ${x + w + d},${y - dy} ${x + w},${y}`, fill: o.top }, visual);
+    el('rect', { x, y, width: w, height: h, fill: o.body }, visual);
     const cid = 'gc' + (clipId++); const cp = el('clipPath', { id: cid }, defs); el('rect', { x, y, width: w, height: h }, cp);
-    const pat = el('g', { 'clip-path': `url(#${cid})` }, g);
+    const pat = el('g', { 'clip-path': `url(#${cid})` }, visual);
     if (o.pat === 'dots') { for (let yy = y + 6; yy < base; yy += 11) for (let xx = x + 5 + ((yy - y) / 11 % 2) * 5.5; xx < x + w; xx += 11) el('circle', { cx: xx, cy: yy, r: 2.1, fill: '#fff', opacity: .38 }, pat); }
     if (o.pat === 'stripes') { for (let k = -h; k < w + h; k += 8) el('line', { x1: x + k, y1: base, x2: x + k + h, y2: y, stroke: '#e0233c', 'stroke-width': 3, opacity: .7 }, pat); }
     if (o.pat === 'stars') { for (let yy = y + 9; yy < base; yy += 16) for (let xx = x + 8 + ((yy - y) / 16 % 2) * 8; xx < x + w; xx += 16) el('path', { d: `M${xx} ${yy - 3.4} L${xx + 1} ${yy - 1} L${xx + 3.4} ${yy - 1} L${xx + 1.5} ${yy + .6} L${xx + 2.2} ${yy + 3.2} L${xx} ${yy + 1.7} L${xx - 2.2} ${yy + 3.2} L${xx - 1.5} ${yy + .6} L${xx - 3.4} ${yy - 1} L${xx - 1} ${yy - 1}Z`, fill: '#fff', opacity: .5 }, pat); }
-    el('rect', { x, y, width: w, height: h, fill: 'url(#gTreeShade)', opacity: .5 }, g);
-    el('rect', { x: x - 1.5, y: y, width: w + 3, height: Math.min(9, h * .2), fill: o.top, opacity: .55 }, g);
+    el('rect', { x, y, width: w, height: h, fill: 'url(#gTreeShade)', opacity: .5 }, visual);
+    el('rect', { x: x - 1.5, y: y, width: w + 3, height: Math.min(9, h * .2), fill: o.top, opacity: .55 }, visual);
     const rw = Math.max(4, w * .14);
-    el('rect', { x: x + w / 2 - rw / 2, y, width: rw, height: h, fill: o.rib }, g);
-    el('polygon', { points: `${x + w},${base - h / 2 - rw / 2} ${x + w + d},${base - h / 2 - rw / 2 - dy} ${x + w + d},${base - h / 2 + rw / 2 - dy} ${x + w},${base - h / 2 + rw / 2}`, fill: o.rib, opacity: .8 }, g);
-    el('polygon', { points: `${x + w / 2 - rw / 2},${y} ${x + w / 2 - rw / 2 + d},${y - dy} ${x + w / 2 + rw / 2 + d},${y - dy} ${x + w / 2 + rw / 2},${y}`, fill: o.rib }, g);
-    el('polygon', { points: `${x + d * .5},${y - dy * .5 - rw * .35} ${x + w + d * .5},${y - dy * .5 - rw * .35} ${x + w + d * .5},${y - dy * .5 + rw * .35} ${x + d * .5},${y - dy * .5 + rw * .35}`, fill: o.rib, opacity: .9 }, g);
-    bigBow(g, x + w / 2 + d / 2, y - dy / 2, clamp(w / 60, .5, 1.05), o.rib);
+    el('rect', { x: x + w / 2 - rw / 2, y, width: rw, height: h, fill: o.rib }, visual);
+    el('polygon', { points: `${x + w},${base - h / 2 - rw / 2} ${x + w + d},${base - h / 2 - rw / 2 - dy} ${x + w + d},${base - h / 2 + rw / 2 - dy} ${x + w},${base - h / 2 + rw / 2}`, fill: o.rib, opacity: .8 }, visual);
+    el('polygon', { points: `${x + w / 2 - rw / 2},${y} ${x + w / 2 - rw / 2 + d},${y - dy} ${x + w / 2 + rw / 2 + d},${y - dy} ${x + w / 2 + rw / 2},${y}`, fill: o.rib }, visual);
+    el('polygon', { points: `${x + d * .5},${y - dy * .5 - rw * .35} ${x + w + d * .5},${y - dy * .5 - rw * .35} ${x + w + d * .5},${y - dy * .5 + rw * .35} ${x + d * .5},${y - dy * .5 + rw * .35}`, fill: o.rib, opacity: .9 }, visual);
+    bigBow(visual, x + w / 2 + d / 2, y - dy / 2, clamp(w / 60, .5, 1.05), o.rib);
+    const cx0 = x + (w + d) / 2, cy0 = base - (h + dy) / 2;
+    hw = Math.max(42, w + d + 6); hh = Math.max(42, h + dy + 12);
+    hx = cx0 - hw / 2; hy = cy0 - hh / 2;
   } else if (o.t === 'cyl') {
     const { cx, base, w, h } = o, rx = w / 2, ry = w * .13, y = base - h;
-    el('ellipse', { cx, cy: base + 1, rx: w * .65, ry: 5, fill: 'url(#gShadow)' }, g);
-    el('path', { d: `M${cx - rx},${y} V${base} A${rx} ${ry} 0 0 0 ${cx + rx},${base} V${y}Z`, fill: o.body }, g);
-    el('path', { d: `M${cx + rx * .35},${y} V${base + ry * .9} A${rx} ${ry} 0 0 0 ${cx + rx},${base} V${y}Z`, fill: o.dark, opacity: .6 }, g);
-    for (let k = 0; k < 4; k++) el('circle', { cx: cx - rx * .6 + k * rx * .38, cy: y + h * .55 + (k % 2) * 8, r: 2.2, fill: '#fff', opacity: .35 }, g);
-    el('rect', { x: cx - 3, y, width: 6, height: h + ry, fill: o.rib }, g);
-    el('path', { d: `M${cx - rx - 2},${y} V${y + 9} A${rx + 2} ${ry} 0 0 0 ${cx + rx + 2},${y + 9} V${y}Z`, fill: o.top }, g);
-    el('ellipse', { cx, cy: y, rx: rx + 2, ry, fill: o.top }, g);
-    el('ellipse', { cx, cy: y, rx: rx * .9, ry: ry * .8, fill: '#c999e6', opacity: .6 }, g);
-    el('rect', { x: cx - 3, y: y - ry, width: 6, height: ry * 2 + 9, fill: o.rib, opacity: .95 }, g);
-    bigBow(g, cx, y - 2, .85, o.rib);
+    el('ellipse', { cx, cy: base + 1, rx: w * .65, ry: 5, fill: 'url(#gShadow)' }, visual);
+    el('path', { d: `M${cx - rx},${y} V${base} A${rx} ${ry} 0 0 0 ${cx + rx},${base} V${y}Z`, fill: o.body }, visual);
+    el('path', { d: `M${cx + rx * .35},${y} V${base + ry * .9} A${rx} ${ry} 0 0 0 ${cx + rx},${base} V${y}Z`, fill: o.dark, opacity: .6 }, visual);
+    for (let k = 0; k < 4; k++) el('circle', { cx: cx - rx * .6 + k * rx * .38, cy: y + h * .55 + (k % 2) * 8, r: 2.2, fill: '#fff', opacity: .35 }, visual);
+    el('rect', { x: cx - 3, y, width: 6, height: h + ry, fill: o.rib }, visual);
+    el('path', { d: `M${cx - rx - 2},${y} V${y + 9} A${rx + 2} ${ry} 0 0 0 ${cx + rx + 2},${y + 9} V${y}Z`, fill: o.top }, visual);
+    el('ellipse', { cx, cy: y, rx: rx + 2, ry, fill: o.top }, visual);
+    el('ellipse', { cx, cy: y, rx: rx * .9, ry: ry * .8, fill: '#c999e6', opacity: .6 }, visual);
+    el('rect', { x: cx - 3, y: y - ry, width: 6, height: ry * 2 + 9, fill: o.rib, opacity: .95 }, visual);
+    bigBow(visual, cx, y - 2, .85, o.rib);
+    hw = Math.max(46, w + 8); hh = Math.max(46, h + 18);
+    hx = cx - hw / 2; hy = y - 12;
   } else if (o.t === 'heart') {
     const { cx, base, s } = o, cy = base - s * .45;
-    el('ellipse', { cx, cy: base + 1, rx: s * .55, ry: 5, fill: 'url(#gShadow)' }, g);
-    const hg = el('g', { transform: `translate(${cx} ${cy})` }, g);
+    el('ellipse', { cx, cy: base + 1, rx: s * .55, ry: 5, fill: 'url(#gShadow)' }, visual);
+    const hg = el('g', { transform: `translate(${cx} ${cy})` }, visual);
     el('path', { d: heartD(s), fill: o.dark, transform: 'translate(2 3)' }, hg);
     el('path', { d: heartD(s), fill: o.body }, hg);
     el('path', { d: heartD(s * .82), fill: 'none', stroke: '#ffc2da', 'stroke-width': 1.4, 'stroke-dasharray': '3 3' }, hg);
     el('rect', { x: -2.6, y: -s * .4, width: 5.2, height: s * .85, fill: o.rib, opacity: .95 }, hg);
     el('ellipse', { cx: -s * .2, cy: -s * .15, rx: s * .08, ry: s * .05, fill: '#fff', opacity: .7, transform: `rotate(-40 ${-s * .2} ${-s * .15})` }, hg);
     bigBow(hg, 0, -s * .26, .75, o.rib);
+    hw = Math.max(50, s * 1.35); hh = Math.max(50, s * 1.15);
+    hx = cx - hw / 2; hy = cy - hh * .55;
   }
+  el('rect', { class: 'gift-hit', x: hx.toFixed(1), y: hy.toFixed(1), width: hw.toFixed(1), height: hh.toFixed(1), rx: 8, fill: 'rgba(255,255,255,0.001)' }, g);
+  window.GIFT_NODES.push({ idx, spec: o, el: g, visual });
 }
 function buildSnowman(p) {
   const g = el('g', { transform: 'translate(48 598)' }, p);
@@ -552,12 +572,12 @@ function updateSleighs(dt, t) {
     s.el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px,0) scale(${(scale * turn).toFixed(3)},${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
     s.el.style.opacity = (.82 + .18 * sn).toFixed(2);
     if (s.front !== front) { s.front = front; s.el.className = 'sleigh ' + (front ? 'front' : 'back'); }
-    // vệt bụi sao trôi nhẹ về phía sau cỗ xe
+    // vệt bụi sao trôi nhẹ về phía sau cỗ xe (chuyển ra lớp nền khi đang mở thiệp ảnh)
     s.lastTrail += dt;
     if (s.lastTrail > .045) {
       s.lastTrail = 0;
       const tx = x - turn * w * .42 * scale, ty = y + h * .28 * scale;
-      const list = front ? fxFront : fxBack;
+      const list = (front && !(window.CHRISTMAS_FX && window.CHRISTMAS_FX.modalOpen)) ? fxFront : fxBack;
       pushFx(list, { type: Math.random() < .6 ? 'gold' : 'dot', x: tx + rand(-3, 3), y: ty + rand(-3, 3), vx: -face * rand(8, 22), vy: rand(3, 16), s: rand(3, 7) * scale, life: 0, max: rand(.6, 1.05), alpha: .9 });
     }
   }
@@ -1095,3 +1115,14 @@ let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(
 
 buildScene(); buildSleighs(); onResize();
 requestAnimationFrame(loop);
+window.CHRISTMAS_FX = {
+  burst,
+  pushFx,
+  fxFront,
+  modalOpen: false,
+  isMainActive: () => mainActive,
+  isTitleDone: () => TT.done
+};
+if ((location.hostname === '127.0.0.1' || location.hostname === 'localhost') && /[?&]open=1/.test(location.search)) {
+  setTimeout(() => { code = PASSWORD; renderDots(); unlock(); }, 350);
+}

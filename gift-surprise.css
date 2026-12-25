@@ -1,0 +1,687 @@
+/* =========================================================
+   HỘP QUÀ BẤT NGỜ DƯỚI GỐC THÔNG – ANIMATION & RESPONSIVE UI
+   ========================================================= */
+
+/* ---- Tương tác hộp quà trên cây thông (#scene) ---- */
+.tree-gift {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tree-gift-visual,
+.gift-opened-sparkle-wrap {
+  transition: opacity .28s ease, filter .26s ease;
+}
+
+.tree-gift.is-lifted {
+  pointer-events: none;
+}
+
+.tree-gift.is-lifted .tree-gift-visual,
+.tree-gift.is-lifted .gift-opened-sparkle-wrap {
+  opacity: 0;
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tree-gift:hover .tree-gift-visual {
+    filter: brightness(1.09) drop-shadow(0 0 7px rgba(255, 224, 136, .88));
+  }
+}
+
+.tree-gift:focus-visible .tree-gift-visual {
+  filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 230, 150, .95));
+}
+
+.tree-gift.is-opened .tree-gift-visual {
+  filter: drop-shadow(0 0 4.5px rgba(255, 214, 120, .58));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tree-gift.is-opened:hover .tree-gift-visual {
+    filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 226, 142, .95));
+  }
+}
+
+.gift-opened-sparkle {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: giftMiniTwinkle 2.5s ease-in-out infinite;
+}
+
+@keyframes giftMiniTwinkle {
+  0%, 100% { opacity: .45; transform: scale(.78) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.16) rotate(18deg); }
+}
+
+/* ---- Dòng gợi ý chạm hộp quà dưới chân cây ---- */
+.gift-hint-badge {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sab, 0px) + 10px);
+  bottom: calc(var(--sab, 0px) + clamp(7px, 1.45vh, 15px));
+  z-index: 12;
+  transform: translate3d(-50%, 14px, 0) scale(.94);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 15px;
+  border-radius: 999px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: clamp(12px, min(3.4vw, 1.85vh), 14px);
+  font-weight: 600;
+  letter-spacing: .15px;
+  color: #fff6fa;
+  background: linear-gradient(135deg, rgba(138, 22, 66, .82) 0%, rgba(56, 18, 68, .86) 100%);
+  border: 1px solid rgba(255, 220, 168, .62);
+  box-shadow: 0 6px 20px rgba(8, 6, 26, .45), 0 0 16px rgba(255, 132, 174, .36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform, opacity;
+}
+
+.gift-hint-badge.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  animation: giftHintFloat 3.1s ease-in-out infinite .55s;
+}
+
+.gift-hint-badge.is-hiding {
+  opacity: 0 !important;
+  transform: translate3d(-50%, 10px, 0) scale(.92) !important;
+  animation: none !important;
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+@keyframes giftHintFloat {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    box-shadow: 0 6px 20px rgba(8, 6, 26, .45), 0 0 14px rgba(255, 132, 174, .34);
+  }
+  50% {
+    transform: translate3d(-50%, -4px, 0) scale(1.02);
+    box-shadow: 0 9px 24px rgba(8, 6, 26, .5), 0 0 22px rgba(255, 206, 136, .52);
+  }
+}
+
+/* Ẩn dịu .snow-heart trong lúc #giftHint hiển thị để 2 yếu tố không chồng lên nhau */
+body.gift-hint-active .snow-heart {
+  opacity: 0 !important;
+  animation: none !important;
+  transition: opacity .45s ease;
+}
+
+/* ---- Lớp phủ sân khấu mở quà (#giftOverlay: z-index 28 dưới #snowCanvas 30) ---- */
+.gift-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sat, 0px) + 14px) 14px calc(var(--sab, 0px) + 14px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+
+.gift-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.gift-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+
+.gift-backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(58, 18, 48, .74) 0%, rgba(16, 12, 40, .82) 56%, rgba(6, 9, 30, .88) 100%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  transition: opacity .42s ease;
+}
+
+.gift-overlay.is-visible .gift-backdrop {
+  opacity: 1;
+}
+
+.gift-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ---- Hộp quà SVG bay từ gốc cây ra giữa màn hình ---- */
+.gift-mover {
+  --stage-px: 280px;
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  width: var(--stage-px);
+  height: var(--stage-px);
+  margin-left: calc(var(--stage-px) * -0.5);
+  margin-top: calc(var(--stage-px) * -0.5);
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 2;
+}
+
+.gift-mover.is-flying {
+  transition: transform .56s cubic-bezier(.2, .96, .28, 1), opacity .3s ease;
+}
+
+.gift-mover.is-settled {
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1) .08s, opacity .42s ease .12s;
+  transform: translate3d(0, 52px, 0) scale(.78) !important;
+  opacity: 0;
+}
+
+.gift-shaker {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+
+.gift-shaker.is-shaking {
+  animation: giftAnticipationShake .36s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes giftAnticipationShake {
+  0%   { transform: rotate(0deg) scale(1, 1); }
+  20%  { transform: rotate(-7deg) scale(1.05, .94); }
+  45%  { transform: rotate(8deg) scale(.96, 1.05); }
+  70%  { transform: rotate(-5deg) scale(1.06, .93); }
+  86%  { transform: rotate(3.5deg) scale(.98, 1.03); }
+  100% { transform: rotate(0deg) scale(1.05, .95); }
+}
+
+.gift-svg-mount {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 28px rgba(5, 4, 20, .55));
+}
+
+.gift-svg-mount svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Các nhóm tách lớp bên trong SVG hộp quà */
+.ug-glow-back {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 65%;
+  transform: scale(.42);
+  transition: opacity .36s ease, transform .48s cubic-bezier(.18, 1.2, .32, 1);
+}
+
+.ug-inner-light {
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+
+.ug-lid {
+  transform-box: fill-box;
+  transform-origin: 25% 85%;
+  transition: transform .48s cubic-bezier(.18, 1.15, .3, 1), opacity .44s ease .08s;
+  will-change: transform, opacity;
+}
+
+.gift-stage.is-unboxed .ug-glow-back {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.gift-stage.is-unboxed .ug-inner-light {
+  opacity: 1;
+}
+
+.gift-stage.is-unboxed .ug-lid {
+  transform: translate(-24px, -68px) rotate(-24deg) scale(.95);
+  opacity: .22;
+}
+
+/* Hạt sao lấp lánh bung ra quanh miệng hộp quà */
+.gift-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.gift-spark-p {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--sp-sz, 12px);
+  height: var(--sp-sz, 12px);
+  margin-left: calc(var(--sp-sz, 12px) * -0.5);
+  margin-top: calc(var(--sp-sz, 12px) * -0.5);
+  opacity: 0;
+  color: var(--sp-col, #ffe082);
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: giftSparkShoot .78s cubic-bezier(.16, .88, .3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.gift-spark-p svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes giftSparkShoot {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(.3) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sp-dx, 0px), var(--sp-dy, -90px), 0) scale(1.05) rotate(var(--sp-rot, 120deg));
+  }
+}
+
+/* ---- Thiệp Kỷ Niệm Polaroid & Lời Chúc Giáng Sinh (#giftCard) ---- */
+.gift-card {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+  width: min(88vw, 358px);
+  max-height: calc(100vh - 28px - var(--sat, 0px) - var(--sab, 0px));
+  max-height: calc(100dvh - 28px - var(--sat, 0px) - var(--sab, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 15px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .96) 0%, rgba(255, 245, 248, .96) 58%, rgba(253, 232, 239, .97) 100%);
+  border: 1.5px solid rgba(255, 214, 142, .9);
+  box-shadow:
+    0 22px 54px rgba(5, 4, 22, .68),
+    0 0 36px rgba(255, 138, 175, .32),
+    inset 0 0 0 3px rgba(255, 255, 255, .82),
+    inset 0 0 0 4px rgba(230, 162, 182, .32);
+  color: #3d1024;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) scale(.28);
+  transition:
+    transform .52s cubic-bezier(.2, 1.15, .32, 1),
+    opacity .36s ease;
+  will-change: transform, opacity;
+}
+
+.gift-card.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+.gift-overlay.is-closing .gift-card {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(.86);
+  pointer-events: none;
+  transition: transform .28s ease, opacity .26s ease;
+}
+
+/* Nhành nhựa ruồi trang trí trên đỉnh thiệp */
+.gift-card-holly {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 26px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(80, 12, 34, .24));
+}
+
+.gift-card-holly svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Nút đóng nhanh góc phải */
+.gift-card-x {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(156, 44, 82, .2);
+  background: rgba(255, 255, 255, .78);
+  color: #6e1836;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(72, 12, 32, .12);
+  transition: transform .15s ease, background .2s ease, color .2s ease;
+}
+
+.gift-card-x:hover {
+  background: #ffe3ec;
+  color: #b5123b;
+}
+
+.gift-card-x:active {
+  transform: scale(.9);
+}
+
+.gift-card-x:focus {
+  outline: none;
+}
+
+.gift-card-x:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 214, 142, .9);
+}
+
+/* Khung ảnh kỷ niệm tỷ lệ chuẩn 3:4 */
+.gift-card-media {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.gift-photo-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  width: min(100%, calc(min(45vh, 336px) * 0.75));
+  width: min(100%, calc(min(45vh, 45dvh, 336px) * 0.75));
+  max-height: min(45vh, 336px);
+  max-height: min(45vh, 45dvh, 336px);
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f9dce6 0%, #f3c6d6 50%, #fbe9ef 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 8px 22px rgba(96, 18, 48, .18),
+    0 0 0 1px rgba(224, 168, 130, .48);
+}
+
+.gift-photo-frame.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, rgba(255,255,255,0) 25%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 75%);
+  background-size: 200% 100%;
+  animation: giftPhotoShimmer 1.2s linear infinite;
+}
+
+@keyframes giftPhotoShimmer {
+  to { background-position: -200% 0; }
+}
+
+.gift-photo-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 30%;
+  -webkit-user-drag: none;
+  transition: opacity .24s ease;
+}
+
+.gift-photo-frame.is-fallback img {
+  opacity: 0;
+}
+
+.gift-photo-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 38%, #fff5f8 0%, #ffd6e5 60%, #f7adc7 100%);
+  color: #8c1640;
+  font-family: "Coiny", system-ui, sans-serif;
+  font-size: 15px;
+}
+
+.gift-photo-frame.is-fallback .gift-photo-fallback {
+  display: flex;
+}
+
+.gift-photo-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px rgba(68, 12, 34, .12);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 36%);
+}
+
+/* Khu vực nhãn + lời chúc + nút hành động */
+.gift-card-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 11px;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.gift-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 13px 5px;
+  border-radius: 999px;
+  font-family: "Coiny", system-ui, -apple-system, sans-serif;
+  font-size: clamp(11.5px, 3.2vw, 13px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: .2px;
+  color: #fff9f2;
+  background: linear-gradient(135deg, #d62849 0%, #a91438 100%);
+  border: 1px solid rgba(255, 218, 152, .75);
+  box-shadow: 0 3px 10px rgba(176, 22, 58, .24);
+}
+
+.gift-tag.is-flirt {
+  background: linear-gradient(135deg, #e53872 0%, #b81752 100%);
+}
+
+.gift-quote {
+  margin-top: 8px;
+  padding: 0 4px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: clamp(13.5px, min(3.75vw, 2.05vh), 15.5px);
+  font-weight: 600;
+  line-height: 1.48;
+  color: #3d1024;
+  text-wrap: pretty;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 24vh;
+  max-height: 24dvh;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.gift-action-btn {
+  margin-top: 12px;
+  padding: 9px 22px 10px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 225, 166, .85);
+  background: linear-gradient(135deg, #e32652 0%, #be123c 100%);
+  color: #ffffff;
+  font-family: "Coiny", system-ui, -apple-system, sans-serif;
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 400;
+  letter-spacing: .25px;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow:
+    0 6px 18px rgba(190, 18, 60, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .14s ease, filter .2s ease, box-shadow .2s ease;
+  flex-shrink: 0;
+}
+
+.gift-action-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px rgba(190, 18, 60, .44), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.gift-action-btn:active {
+  transform: scale(.95);
+}
+
+.gift-action-btn:focus {
+  outline: none;
+}
+
+.gift-action-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 224, 152, .88), 0 6px 18px rgba(190, 18, 60, .4);
+}
+
+/* ---- Màn hình dọc thấp (iPhone SE + thanh công cụ Safari: 375x553 / <=620px) ---- */
+@media (max-height: 620px) and (orientation: portrait) {
+  .gift-overlay {
+    padding: calc(var(--sat, 0px) + 10px) 12px calc(var(--sab, 0px) + 10px);
+  }
+  .gift-card {
+    padding: 12px 13px 12px;
+    border-radius: 19px;
+  }
+  .gift-photo-frame {
+    width: min(100%, calc(min(41vh, 238px) * 0.75));
+    width: min(100%, calc(min(41vh, 41dvh, 238px) * 0.75));
+    max-height: min(41vh, 238px);
+    max-height: min(41vh, 41dvh, 238px);
+    border-radius: 13px;
+  }
+  .gift-card-body {
+    margin-top: 8px;
+  }
+  .gift-tag {
+    padding: 3px 11px 4px;
+    font-size: 11.5px;
+  }
+  .gift-quote {
+    margin-top: 6px;
+    font-size: 13.2px;
+    line-height: 1.43;
+  }
+  .gift-action-btn {
+    margin-top: 9px;
+    min-height: 36px;
+    padding: 7px 18px 8px;
+    font-size: 13px;
+  }
+}
+
+/* ---- Màn hình ngang điện thoại (844x390 / max-height: 520px landscape): Bố cục 2 cột ---- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .gift-hint-badge {
+    bottom: calc(var(--sab, 0px) + 4px);
+    padding: 4px 12px;
+    font-size: 11.5px;
+  }
+
+  .gift-overlay {
+    padding: calc(var(--sat, 0px) + 10px) 16px calc(var(--sab, 0px) + 10px);
+  }
+
+  .gift-card {
+    width: min(90vw, 588px);
+    max-height: calc(100vh - 20px - var(--sat, 0px) - var(--sab, 0px));
+    max-height: calc(100dvh - 20px - var(--sat, 0px) - var(--sab, 0px));
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2.6vw, 22px);
+    padding: 13px 18px 13px 14px;
+    text-align: left;
+  }
+
+  .gift-card-holly {
+    left: 24%;
+    top: -12px;
+    width: 50px;
+    height: 23px;
+  }
+
+  .gift-card-media {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .gift-photo-frame {
+    height: min(74vh, 270px);
+    height: min(74vh, 74dvh, 270px);
+    max-height: min(74vh, 270px);
+    max-height: min(74vh, 74dvh, 270px);
+    width: calc(min(74vh, 270px) * 0.75);
+    width: calc(min(74vh, 74dvh, 270px) * 0.75);
+    border-radius: 13px;
+  }
+
+  .gift-card-body {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 0;
+    padding-right: 6px;
+    align-items: flex-start;
+  }
+
+  .gift-quote {
+    margin-top: 8px;
+    padding: 0;
+    font-size: clamp(13px, 1.9vw, 14.8px);
+    line-height: 1.46;
+    max-height: 40vh;
+    max-height: 40dvh;
+  }
+
+  .gift-action-btn {
+    margin-top: 11px;
+    min-height: 37px;
+    padding: 7px 18px 8px;
+    font-size: 13px;
+  }
+}
